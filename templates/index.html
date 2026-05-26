@@ -1,12 +1,18 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Resume Analyzer</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
 <div class="container">
+
     <h1>AI Resume Analyzer</h1>
 
     <form method="POST" enctype="multipart/form-data">
@@ -15,25 +21,66 @@
     </form>
 
     {% if result %}
-        <div class="result">
-            <h2>ATS Score: {{ result.score }}%</h2>
 
+    <div class="score-card">
+       <div class="circle" style="--score: {{ result.score }}"></div>
+            <span>{{ result.score }}%</span>
+        </div>
+        <h2>ATS Score</h2>
+    </div>
+
+    <div class="skills-section">
+
+        <div class="card">
             <h3>Skills Found</h3>
+
             <ul>
                 {% for skill in result.found_skills %}
                     <li>{{ skill }}</li>
                 {% endfor %}
             </ul>
+        </div>
 
+        <div class="card">
             <h3>Missing Skills</h3>
+
             <ul>
                 {% for skill in result.missing_skills %}
                     <li>{{ skill }}</li>
                 {% endfor %}
             </ul>
         </div>
+
+    </div>
+
+    <div class="chart-container">
+        <canvas id="skillsChart"></canvas>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('skillsChart');
+
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Skills Found', 'Missing Skills'],
+                datasets: [{
+                    data: [
+                        {{ result.found_skills|length }},
+                        {{ result.missing_skills|length }}
+                    ],
+                    backgroundColor: [
+                        '#00e676',
+                        '#ff5252'
+                    ]
+                }]
+            }
+        });
+    </script>
+
     {% endif %}
+
 </div>
 
 </body>
-</html> 
+</html>
